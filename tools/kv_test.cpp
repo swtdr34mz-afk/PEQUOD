@@ -2,6 +2,7 @@
 #include "../src/PluginEditor.h"
 #include "../src/UserPresets.h"
 #include "../src/WindowSize.h"
+#include "tools/breath_test.h"      /* (common/tools) */
 #include <iostream>
 int main(int argc, char **argv)
 {
@@ -51,6 +52,7 @@ int main(int argc, char **argv)
     { const auto old = swtd::folder::root().getChildFile("KAVIAR").getChildFile("Presets"), now = swtd::folder::root().getChildFile("PEQUOD"); now.deleteRecursively(); old.createDirectory(); old.getChildFile("DEEP ONE.kaviar").replaceWithText("<KAVIAR format=\"1\" bite=\"0.77\" tape=\"3\"/>");
       const bool there = userpresets::names().contains("DEEP ONE"), loads = userpresets::load(p, "DEEP ONE"); ok(there && loads && std::abs(p.value(kvp::BITE) - .77f) < .01f && p.value(kvp::TAPE) == 3, "a sound from KAVIAR comes along"); old.getParentDirectory().deleteRecursively(); now.deleteRecursively();
       juce::ValueTree t("KAVIAR"); juce::ValueTree q("PARAM"); q.setProperty("id", "bite", nullptr); q.setProperty("value", .66, nullptr); t.appendChild(q, nullptr); juce::MemoryBlock m; if (auto x = t.createXml()) juce::AudioProcessor::copyXmlToBinary(*x, m); p.setStateInformation(m.getData(), (int)m.getSize()); ok(std::abs(p.value(kvp::BITE) - .66f) < .01f, "a project from KAVIAR opens"); p.setCurrentProgram(0); }
+    swtd::breathTest(p, ok, 40, [&] { p.setCurrentProgram(0); set(kvp::ROOM, 0); set(kvp::KEYS, 0); set(kvp::SAG, 0); }); p.setCurrentProgram(0);
     const juce::File dir = juce::File::getCurrentWorkingDirectory().getChildFile(argc > 1 ? argv[1] : "."); dir.createDirectory(); auto shot = [&](juce::Component &c, const juce::String &n) { auto im = c.createComponentSnapshot(c.getLocalBounds()); auto f = dir.getChildFile(n + ".png"); f.deleteFile(); juce::FileOutputStream o(f); juce::PNGImageFormat().writeImageToStream(im, o); };
     { welcome::stateFile("PEQUOD").deleteFile(); std::unique_ptr<juce::AudioProcessorEditor> w(p.createEditor()); w->setSize(1500, 960); shot(*w, "welcome"); }
     p.setCurrentProgram(0); set(kvp::SAG, kvp::DEF[kvp::SAG].def); welcome::seen("PEQUOD"); std::unique_ptr<juce::AudioProcessorEditor> e(p.createEditor()); auto &ed = dynamic_cast<PequodEditor &>(*e); ed.setSize(1500, 960); ed.sharp(); auto &w = ed.panel.window;
@@ -67,5 +69,6 @@ int main(int argc, char **argv)
     set(kvp::PIPE, 0); set(kvp::SUB, 1); live(.2); shot(ed, "knobs"); p.setCurrentProgram(0); set(kvp::SAG, kvp::DEF[kvp::SAG].def);
     for (double s : { .55, 1.4 }) { ed.setSize((int)(1500 * s), (int)(960 * s)); ed.sharp(); live(.1); shot(ed, "size" + juce::String((int)(s * 100))); }
     { ed.setSize(1500, 960); ed.sharp(); run(.1, { on(33, .9f) }); double t = 0; for (int i = 0; i < 60; i++) { run(.033); const double a = juce::Time::getMillisecondCounterHiRes(); w.step(.034f); t += juce::Time::getMillisecondCounterHiRes() - a; } ok(t / 60 < 14, "one picture of the sea, waited for, takes " + juce::String(t / 60, 1) + " ms"); }
+    ed.setSize(1500, 960); ed.sharp(); swtd::breathWindow(ed, ed.panel, ed.panel.blows, p, ok, [&] { ed.panel.tick(.033f); }, dir);
     std::cout << (bad ? "FAILED " + juce::String(bad) : juce::String("all good")) << std::endl; return bad ? 1 : 0;
 }

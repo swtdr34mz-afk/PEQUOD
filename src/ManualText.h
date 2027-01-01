@@ -7,7 +7,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "A sound in 10 seconds", "" },
     { 'R', "STEP 1 Go low", "Play around C1 to C3. Use headphones or a subwoofer, laptop speakers will not show you anything." },
     { 'R', "STEP 2 Bind two notes", "Hold a key, press the next one. One breath, both bodies glide together." },
-    { 'R', "STEP 3 Lean in", "Press harder: key pressure, a breath controller (CC 2) or expression (CC 11) blow harder. The mod wheel adds vibrato." },
+    { 'R', "STEP 3 Lean in", "Press harder and the flute is blown harder. The mod wheel adds vibrato. BREATH under the flute: click it and choose what blows, aftertouch, mod wheel, breath controller (CC 2), CC 11, or Learn any other. Then it alone decides, from silence to full. AUTO: velocity, with pressure, CC 2 and CC 11 on top." },
     { 'H', "The knobs", "" },
     { 'R', "PIPE", "The blown pipe: the voice you hear. Down for a dark rumble, up for the front row." },
     { 'R', "SUB", "An organ pipe an octave below the note. You feel it before you hear it. It fades out below F 1, where the pipe is deep enough by itself, and at the very bottom it holds the note." },

@@ -1,0 +1,13 @@
+{
+  "swtdCard": 1,
+  "plugin": "PEQUOD",
+  "shelf": "INSTR",
+  "kind": "wind",
+  "tile": { "code": "PQD", "name": "PEQUOD", "body": "#0c0d10", "accent": "#ff8a2c" },
+  "pitch": "mpe",
+  "tip": {
+    "roles": ["bass", "drone"],
+    "genres": ["weird"],
+    "text": "PEQUOD is a flute the size of a ship. One low note, held long, is already a track."
+  }
+}

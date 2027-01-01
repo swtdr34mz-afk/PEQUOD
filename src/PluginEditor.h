@@ -59,6 +59,14 @@ public:
 private:
     Panel &panel; float drawn = -1; bool learning = false;
 };
+class Breath : public swtd::BreathKey      /* what blows the flute: a plate at the foot of the window, and a thread of light as long as the breath that comes in */
+{
+public:
+    explicit Breath(Panel &);
+private:
+    void draw(juce::Graphics &, const juce::String &says, float level, bool over) override;
+    Panel &panel;
+};
 class Help : public swtd::HelpButton
 {
 public:
@@ -84,6 +92,7 @@ public:
     PequodProcessor &proc;
     juce::OwnedArray<Control> controls; juce::OwnedArray<Switch> switches;
     Flute window;
+    Breath blows;
     swtd::KofiButton kofi; Help help { "pequod" };
     struct Look { juce::Image back, tag; std::vector<juce::Image> cap; double px = 0; };      /* the front, made for one size */
     const Look &look() const { return zoomed && closer.px > 0 ? closer : plain; }
