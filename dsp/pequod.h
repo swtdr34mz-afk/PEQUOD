@@ -18,7 +18,7 @@ struct Notch { float c = 0, k = 0, d = 1, x1[2] {}, x2[2] {}, y1[2] {}, y2[2] {}
 struct Knobs { float pipe = .70f, sub = .55f, air = .50f, bite = .38f, glide = .36f, keys = .34f, room = .42f; };
 struct Engine
 {
-    Knobs k; float breath = 0, bend = 0, vibrato = 0, sag = 0; bool even = true;      /* breath 0..1: how hard it is blown; bend in semitones; sag 0..1: the breath has to build up first; even: the table that makes the keys equally loud */
+    Knobs k; float breath = 0, bend = 0, vibrato = 0, sag = 0, hush = 1; bool even = true;      /* breath 0..1: how hard it is blown; bend in semitones; sag 0..1: the breath has to build up first; even: the table that makes the keys equally loud */
     int key = -1; float env = 0;      /* for the picture */
     void prepare(float rate)
     {
@@ -55,6 +55,7 @@ struct Engine
         if (su < 1) { su = std::min(1.f, su + dt / sT); off_ = from * (1 - smo(std::pow(su, .75f))); }
         dip *= std::exp(-dt / .09f); float air = std::clamp(breath, 0.f, 1.f) * (1 - dip), gateTo = 1;
         if (rise > 0) { air *= 1 - .42f * sag * (1 - smo(phr / (1.7f * rise))); if (phr < rise) gateTo = floor + (1 - floor) * std::pow(std::max(1e-4f, smo(phr / rise)), curve); if (phr > 2 * rise) rise = 0; }
+        gateTo *= hush;      /* (BREATH: a chosen controller near zero, common/SwtdBreath.h) */
         const float gc = 1 - std::exp(-1 / (.006f * sr)); br += (air - br) * ease(.02f); body->controller(0, 2, br); tube->expr = .45f + .55f * br;
         vph += dt * 4.6f; if (vph > 1) vph -= 1; const float vb = vibrato * std::sin(hz::TAU * vph), bent = bend + .32f * vb + off_; body->pitchBend(0, std::clamp(bent / 24.f, -1.f, 1.f)); tube->bendAll = bent;
         const float now = target * std::exp2(bent / 12);

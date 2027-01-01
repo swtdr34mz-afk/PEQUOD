@@ -6,6 +6,7 @@
 #include "pequod.h"
 #include "tape.h"
 #include "SwtdMidiLearn.h"
+#include "SwtdBreath.h"
 
 namespace kvp {
 enum Param { PIPE, SUB, AIR, BITE, GLIDE, KEYS, ROOM, VOL, MPE, SAG, TAPE, NPARAM };      /* (new ones at the end) */
@@ -62,6 +63,7 @@ public:
     float passed() const { return guard.g; }
     double uiScale = 0.0;
     std::atomic<int> program { 0 };
+    swtd::Breath blower;      /* what blows: velocity and everything on top, or one chosen controller */
     juce::AudioProcessorValueTreeState apvts;
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();

@@ -44,7 +44,9 @@ void PequodProcessor::controls()
 {
     auto &e = player.e; auto &k = e.k; k.pipe = value(PIPE); k.sub = value(SUB); k.air = value(AIR); k.bite = value(BITE); k.glide = value(GLIDE); k.keys = value(KEYS); k.room = value(ROOM); e.sag = value(SAG) / 3.f; tape.set(tapeOf(value(TAPE)));
     const bool own = value(MPE) > .5f && chan > 1; const float q = own ? juce::jmax(press[chan], press1) : press1; sway += 32.f / (float)juce::jmax(8000.0, getSampleRate()) / 5.3f; if (sway >= 1) sway -= 1;
-    const float v = .20f + .80f * vel; e.breath = juce::jlimit(.04f, 1.f, cc2 * cc11 * (v + (1.04f - v) * q) * (1 + .035f * std::sin(6.2831853f * sway))); e.bend = bend1 * 2 + (own ? bend[chan] * 48 : 0.f); e.vibrato = wheel;
+    blower.step(); const float v = .20f + .80f * vel, wave = 1 + .035f * std::sin(6.2831853f * sway), x = blower.blown();
+    e.breath = x >= 0 ? juce::jlimit(0.f, 1.f, x * wave) : blower.touch() ? juce::jlimit(.04f, 1.f, swtd::Breath::pressed(q) * wave) : juce::jlimit(.04f, 1.f, (blower.chosen() ? 1.f : cc2 * cc11) * (v + (1.04f - v) * q) * wave); /* the two bodies hardly get softer by themselves: what is chosen here goes all the way down */
+    e.hush = blower.down(q, 16); e.bend = bend1 * 2 + (own ? bend[chan] * 48 : 0.f); e.vibrato = blower.wheel() ? 0.f : wheel;
 }
 void PequodProcessor::silence() { nheld = nlate = 0; player.e.off(); std::fill(std::begin(waits), std::end(waits), false); std::fill(std::begin(isDown), std::end(isDown), false); }
 void PequodProcessor::now(const Late &q)
@@ -97,7 +99,7 @@ void PequodProcessor::processBlock(juce::AudioBuffer<float> &buf, juce::MidiBuff
     auto out = [&](int from, int to) { while (from < to) { const int c = juce::jmin(to - from, (int)L.size()); render(L.data(), R.data(), c);
         if (buf.getNumChannels() >= 2) { buf.copyFrom(0, from, L.data(), c); buf.copyFrom(1, from, R.data(), c); } else if (buf.getNumChannels() == 1) for (int i = 0; i < c; i++) buf.setSample(0, from + i, .5f * (L[(size_t)i] + R[(size_t)i]));
         from += c; } };
-    int pos = 0; for (const auto meta : midi) { const int at = juce::jlimit(0, n, meta.samplePosition); if (at > pos) { out(pos, at); pos = at; } if (meta.numBytes > 3) continue; const auto m = meta.getMessage(); if (!midiLearn.handle(m, *this, value(MPE) > .5f && m.getChannel() > 1)) handle(m); }
+    int pos = 0; for (const auto meta : midi) { const int at = juce::jlimit(0, n, meta.samplePosition); if (at > pos) { out(pos, at); pos = at; } if (meta.numBytes > 3) continue; const auto m = meta.getMessage(); const bool blew = blower.take(m); if (!midiLearn.handle(m, *this, value(MPE) > .5f && m.getChannel() > 1) && !blew) handle(m); }
     if (pos < n) out(pos, n);
     for (int ch = 2; ch < buf.getNumChannels(); ch++) buf.clear(ch, 0, n);
     blownShown = player.e.env; noteShown = player.e.key;
@@ -110,12 +112,12 @@ void PequodProcessor::setCurrentProgram(int i)
 }
 void PequodProcessor::getStateInformation(juce::MemoryBlock &dest)
 {
-    auto st = apvts.copyState(); st.setProperty("uiScale", uiScale, nullptr); st.setProperty("program", program.load(), nullptr); st.setProperty("user", userName(), nullptr); midiLearn.save(st, *this);
+    auto st = apvts.copyState(); st.setProperty("uiScale", uiScale, nullptr); st.setProperty("program", program.load(), nullptr); st.setProperty("user", userName(), nullptr); blower.save(st); midiLearn.save(st, *this);
     if (auto x = st.createXml()) copyXmlToBinary(*x, dest);
 }
 void PequodProcessor::setStateInformation(const void *data, int size)
 {
-    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); apvts.replaceState(t); }
+    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); blower.load(t); midiLearn.load(t, *this); apvts.replaceState(t); }
 }
 juce::AudioProcessorEditor *PequodProcessor::createEditor() { return new PequodEditor(*this); }
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() { return new PequodProcessor(); }

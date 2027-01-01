@@ -6,7 +6,7 @@ One huge contrabass flute that does not exist. A blown pipe, an organ pipe an oc
 - PLAYER: BITE (the lips), GLIDE (how bound notes melt into each other), KEYS (the big padded keys)
 - ROOM, VOLUME
 - SAG (the breath builds up first, never twice the same) and TAPE (warmer, darker, no hiss), four steps each
-- One line, bound: hold a key and press the next one. Key pressure, CC 2 and CC 11 blow harder, the mod wheel adds vibrato, MPE is on (bend 48)
+- One line, bound: hold a key and press the next one. Key pressure, CC 2 and CC 11 blow harder, or BREATH gives the whole breath to one controller, the mod wheel adds vibrato, MPE is on (bend 48)
 
 - Download: https://swtdr34mz-afk.github.io
 - Manual: https://swtdr34mz-afk.github.io/manuals/pequod/

@@ -47,3 +47,7 @@
 - 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME; a thread of light up to the value, caps of black mother of pearl.
 - For the plugin: `KEYS=closed|open WATER=0 contrabass.py OUT 150 44 GLOW`, `MASK=1 KEYS=closed` (where water is seen, prints the camera for `src/Stage.h`), `CLEAN=1 front.py OUT 200 48`, then `assets.py DIR` and `sea/assets_sea.py`. Only the lower third changed: `CLEAN=1 front.py OUT 200 48 console`, paste it over the old front below y 641.
 
+## BREATH (January 2027)
+- What blows: AUTO (as before, same sound), aftertouch, or one CC alone from silence to full, with Learn. Shared code: `common/SwtdBreath.h`, test `common/tools/breath_test.h`. Kept with the project (property `breath`), not a parameter, not part of a sound.
+- The switch is a plate at the foot of the window. The two bodies hardly get softer by themselves: `hush` lets them down 16 dB more (`Breath::down`).
+- Approved on 1 January 2027, released together with the other seven wind instruments (one shared Discord post).

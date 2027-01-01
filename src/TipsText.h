@@ -17,4 +17,5 @@ static const swtd::TipText kTips[] = {
     { "TAPE", u8"Recorded on tape: warmer, darker, loud moments bend softly. Off, light, warm, dark. No hiss, no crackle." },
     { "THE DISPLAY", u8"The sound's name. Click it for the whole list and for MPE. While you turn a knob it shows the value." },
     { "SAVE", u8"Type a name, press Enter: the sound is yours and stays through every update." },
+    { "BREATH", u8"What blows the flute. AUTO: how hard you play, with aftertouch, CC 2 and CC 11 on top. Or choose one: aftertouch, mod wheel, CC 2, CC 11, or Learn any other. Then it alone shapes tone and loudness, and a CC at zero is silence." },
 };
