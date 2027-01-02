@@ -3,6 +3,7 @@
 /* One huge contrabass flute over black water: its keys follow the notes, the breath glows out of the open holes, the deep
  * notes draw rings in the water. Below it the front. All parts are rendered 3D models (tools/design), this code moves and lights them. */
 #pragma once
+#include "../common/SwtdPicture.h"
 #include "PluginProcessor.h"
 #include "Pictures.h"
 #include "Sea.h"
@@ -121,5 +122,6 @@ private:
     std::unique_ptr<swtd::Tips> tips; std::unique_ptr<swtd::ValueEntry> values; std::unique_ptr<welcome::Card> card;
     double wanted() const;
     PequodProcessor &proc; bool ready = false; double nearBefore = 0;
+    swtd::SoftWindow softWindow { *this };      /* Windows: drawn in software (SwtdPicture.h) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PequodEditor)
 };
